@@ -1,0 +1,10 @@
+DEPLOYMENT NOTES
+
+This project can be uploaded to a new GitHub repository.
+For a Node-capable host:
+- Build/Install command: npm install
+- Start command: npm start
+- Set environment variable PORT if required.
+- Set AI_PROVIDER_API_KEY only after selecting and configuring a provider.
+
+A static-only host (for example, GitHub Pages) cannot run this Express backend.

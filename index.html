@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100d20">
+<title>VYZO AI — Create with AI</title>
+<style>
+:root{--bg:#0d0b18;--panel:#171329;--panel2:#211b39;--purple:#8b5cf6;--pink:#d946ef;--text:#f8f7ff;--muted:#aaa4c2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#30205b 0,transparent 34%),var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;border-bottom:1px solid #ffffff18;position:sticky;top:0;background:#0d0b18eF;backdrop-filter:blur(12px);z-index:5}
+.logo{font-size:24px;font-weight:900;letter-spacing:1px}.logo span{color:#b99aff}.tag{font-size:11px;color:var(--muted);margin-top:3px}
+.pill{border:1px solid #ffffff25;border-radius:30px;padding:9px 13px;color:#ddd5ff;font-size:12px}
+main{max-width:1050px;margin:35px auto;padding:0 18px}.hero{text-align:center;margin:30px 0 28px}.hero h1{font-size:clamp(30px,6vw,52px);margin:0 0 10px}.gradient{background:linear-gradient(90deg,#a78bfa,#f0abfc);-webkit-background-clip:text;color:transparent}.hero p{color:var(--muted);margin:0}
+.panel{background:linear-gradient(145deg,#1a1530,#131022);border:1px solid #ffffff18;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0005}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:20px}.tab{border:1px solid #ffffff20;background:#211b39;color:#d7d0ec;padding:13px 7px;border-radius:13px;font-weight:700;cursor:pointer}.tab.active{background:linear-gradient(120deg,#7c3aed,#c026d3);color:white;border:0}
+label{display:block;font-size:13px;color:#d9d3ed;margin:17px 0 9px;font-weight:700}
+textarea,input[type=text]{width:100%;border:1px solid #ffffff20;background:#0e0b1b;color:white;border-radius:13px;padding:14px;font:inherit;outline:none}textarea{min-height:110px;resize:vertical}textarea:focus,input:focus{border-color:#a78bfa}
+.durations{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.duration{background:#211b39;color:#e8e1ff;border:1px solid #ffffff20;padding:12px 4px;border-radius:12px;cursor:pointer;font-weight:700}.duration.selected{background:#7c3aed;border-color:#c4b5fd}
+.upload{border:1px dashed #8d7bbd;border-radius:13px;padding:18px;text-align:center;color:var(--muted);cursor:pointer}.upload input{display:none}
+.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.primary{background:linear-gradient(100deg,#7c3aed,#c026d3);border:0;color:white;padding:14px 20px;border-radius:13px;font-size:15px;font-weight:800;cursor:pointer;flex:1}.secondary{background:#29213f;color:#eee;border:1px solid #ffffff22;padding:14px 18px;border-radius:13px;cursor:pointer}
+.notice{margin-top:17px;padding:12px;border-radius:12px;background:#ffffff0b;color:#bdb5d4;font-size:12px;line-height:1.5}
+.preview{margin-top:20px;display:none;background:#0d0b18;border:1px solid #ffffff1a;border-radius:14px;padding:15px}.preview.show{display:block}.bar{height:7px;background:#29213f;border-radius:10px;overflow:hidden;margin-top:10px}.bar div{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#d946ef);transition:width .4s}
+footer{text-align:center;color:#766f8e;font-size:12px;padding:30px 15px}
+@media(max-width:600px){.durations{grid-template-columns:repeat(3,1fr)}.panel{padding:16px}.tabs{gap:6px}.tab{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">VYZO <span>AI</span></div><div class="tag">CREATE • IMAGINE • GENERATE</div></div><div class="pill">Free to try · Ad-supported model</div></header>
+<main>
+<section class="hero"><h1>Your ideas, <span class="gradient">made alive.</span></h1><p>AI से इमेज और वीडियो बनाने का आसान प्लेटफॉर्म</p></section>
+<section class="panel">
+<div class="tabs">
+<button class="tab active" data-mode="text-video">Text to Video</button>
+<button class="tab" data-mode="image-video">Image to Video</button>
+<button class="tab" data-mode="text-image">Text to Image</button>
+</div>
+<label for="prompt">आप क्या बनाना चाहते हैं?</label>
+<textarea id="prompt" placeholder="उदाहरण: बारिश में सड़क पर चलता हुआ एक छोटा रोबोट, cinematic lighting..."></textarea>
+<div id="uploadWrap" style="display:none">
+<label>अपनी इमेज अपलोड करें</label>
+<label class="upload" for="imageFile">＋ इमेज चुनने के लिए टैप करें<input id="imageFile" type="file" accept="image/*"></label>
+<div id="fileName" class="tag"></div>
+</div>
+<div id="durationWrap">
+<label>वीडियो की लंबाई चुनें</label>
+<div class="durations">
+<button class="duration selected" data-seconds="10">10 सेकंड</button><button class="duration" data-seconds="15">15 सेकंड</button><button class="duration" data-seconds="20">20 सेकंड</button><button class="duration" data-seconds="30">30 सेकंड</button><button class="duration" data-seconds="35">35 सेकंड</button><button class="duration" data-seconds="60">60 सेकंड</button>
+</div></div>
+<div class="actions"><button class="primary" id="generate">✦ Generate with AI</button><button class="secondary" id="clear">Clear</button></div>
+<div class="preview" id="status"><b id="statusTitle">Request ready</b><div id="statusText" class="tag">यह अभी UI प्रोटोटाइप है। AI API जोड़ने पर असली जनरेशन चालू होगी।</div><div class="bar"><div id="progress"></div></div></div>
+<div class="notice">नोट: यह शुरुआती फ्रंटएंड डेमो है। असली AI जनरेशन, यूज़र लॉगिन, सुरक्षित वीडियो स्टोरेज और विज्ञापन कमाई के लिए बैकएंड, AI provider और ad-network approval/API जोड़ना जरूरी होगा। विज्ञापन दिखाने की गारंटी या कमाई की राशि तय नहीं होती।</div>
+</section>
+</main>
+<footer>© 2026 VYZO AI · Made for creators</footer>
+<script>
+let mode='text-video', seconds=10;
+const tabs=[...document.querySelectorAll('.tab')], durationWrap=document.getElementById('durationWrap'), uploadWrap=document.getElementById('uploadWrap');
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;durationWrap.style.display=mode==='text-image'?'none':'block';uploadWrap.style.display=mode==='image-video'?'block':'none';document.getElementById('prompt').placeholder=mode==='text-image'?'किस तरह की इमेज बनानी है?':mode==='image-video'?'अपलोड की गई इमेज में क्या मूवमेंट चाहिए?':'किस तरह का वीडियो बनाना है?'}));
+document.querySelectorAll('.duration').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.duration').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');seconds=Number(b.dataset.seconds)}));
+document.getElementById('imageFile').addEventListener('change',e=>{document.getElementById('fileName').textContent=e.target.files[0]?.name||''});
+document.getElementById('generate').addEventListener('click',()=>{const prompt=document.getElementById('prompt').value.trim();if(!prompt){alert('पहले अपना prompt लिखें।');return}if(mode==='image-video'&&!document.getElementById('imageFile').files.length){alert('पहले एक इमेज अपलोड करें।');return}const box=document.getElementById('status');box.classList.add('show');document.getElementById('statusTitle').textContent='आपका अनुरोध तैयार है';document.getElementById('statusText').textContent='Mode: '+mode+' | Duration: '+(mode==='text-image'?' लागू नहीं':seconds+' सेकंड')+' | AI backend जोड़ना बाकी है।';document.getElementById('progress').style.width='100%';});
+document.getElementById('clear').addEventListener('click',()=>{document.getElementById('prompt').value='';document.getElementById('imageFile').value='';document.getElementById('fileName').textContent='';document.getElementById('status').classList.remove('show')});
+</script>
+</body></html>
