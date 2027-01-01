@@ -22,7 +22,7 @@ app.get("/api/health", (req, res) => {
 app.get("/api/config", (req, res) => {
   res.json({
     models: ["text-to-image"],
-    durations: [10, 15, 20, 30, 35, 60],
+    durations: [],
     generationEnabled: Boolean(
       process.env.CLOUDFLARE_ACCOUNT_ID &&
       process.env.CLOUDFLARE_API_TOKEN
@@ -36,7 +36,8 @@ app.post("/api/generate", async (req, res) => {
 
     if (mode !== "text-to-image") {
       return res.status(400).json({
-        error: "Abhi sirf Text to Image available hai."
+        success: false,
+        error: "अभी सिर्फ Text to Image उपलब्ध है।"
       });
     }
 
@@ -46,7 +47,8 @@ app.post("/api/generate", async (req, res) => {
       prompt.length > 1000
     ) {
       return res.status(400).json({
-        error: "Valid prompt likhiye."
+        success: false,
+        error: "कृपया सही prompt लिखें।"
       });
     }
 
@@ -54,7 +56,10 @@ app.post("/api/generate", async (req, res) => {
     const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
     if (!accountId || !apiToken) {
+      console.error("Cloudflare environment variables missing");
+
       return res.status(503).json({
+        success: false,
         error: "Cloudflare configuration missing."
       });
     }
@@ -73,32 +78,62 @@ app.post("/api/generate", async (req, res) => {
       })
     });
 
-    const result = await response.json();
+    const responseText = await response.text();
+
+    let result;
+
+    try {
+      result = JSON.parse(responseText);
+    } catch (parseError) {
+      console.error(
+        "Cloudflare returned non-JSON response:",
+        response.status,
+        responseText.slice(0, 1000)
+      );
+
+      return res.status(502).json({
+        success: false,
+        error: "Cloudflare returned an unexpected response."
+      });
+    }
 
     if (!response.ok || !result.success) {
-      console.error("Cloudflare generation failed");
+      console.error(
+        "Cloudflare API error:",
+        response.status,
+        JSON.stringify(result).slice(0, 2000)
+      );
+
       return res.status(502).json({
-        error: "Image generation failed. Check Cloudflare settings."
+        success: false,
+        error: "Cloudflare image generation failed. Check Render logs."
       });
     }
 
-    const image = result.result?.image;
+    const image = result.result && result.result.image;
 
-    if (!image) {
+    if (!image || typeof image !== "string") {
+      console.error(
+        "Cloudflare image missing:",
+        JSON.stringify(result).slice(0, 1000)
+      );
+
       return res.status(502).json({
-        error: "Image response missing."
+        success: false,
+        error: "Cloudflare response did not contain an image."
       });
     }
 
-    res.json({
+    return res.json({
       success: true,
-      image: `data:image/jpeg;base64,${image}`
+      image: `data:image/png;base64,${image}`
     });
 
   } catch (error) {
-    console.error("Generation error:", error.message);
+    console.error("Generation server error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
+      success: false,
       error: "Server error during image generation."
     });
   }
