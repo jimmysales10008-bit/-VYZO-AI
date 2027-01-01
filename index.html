@@ -61,5 +61,69 @@ document.querySelectorAll('.duration').forEach(b=>b.addEventListener('click',()=
 document.getElementById('imageFile').addEventListener('change',e=>{document.getElementById('fileName').textContent=e.target.files[0]?.name||''});
 document.getElementById('generate').addEventListener('click',()=>{const prompt=document.getElementById('prompt').value.trim();if(!prompt){alert('पहले अपना prompt लिखें।');return}if(mode==='image-video'&&!document.getElementById('imageFile').files.length){alert('पहले एक इमेज अपलोड करें।');return}const box=document.getElementById('status');box.classList.add('show');document.getElementById('statusTitle').textContent='आपका अनुरोध तैयार है';document.getElementById('statusText').textContent='Mode: '+mode+' | Duration: '+(mode==='text-image'?' लागू नहीं':seconds+' सेकंड')+' | AI backend जोड़ना बाकी है।';document.getElementById('progress').style.width='100%';});
 document.getElementById('clear').addEventListener('click',()=>{document.getElementById('prompt').value='';document.getElementById('imageFile').value='';document.getElementById('fileName').textContent='';document.getElementById('status').classList.remove('show')});
+</script> 
+  
+<!-- VYZO AI Firebase Google Login -->
+
+<div id="vyzo-auth" style="text-align:center;padding:20px;">
+  <button id="googleLogin"
+    style="padding:14px 25px;background:#4285F4;color:white;border:0;border-radius:10px;font-size:16px;">
+    Continue with Google
+  </button>
+
+  <p id="loginStatus">Login नहीं हुआ है</p>
+  <button id="logoutBtn" style="display:none;padding:12px;">
+    Logout
+  </button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCaCR_3UEfghLNVDQ37YE8bUnJ4ejzhHKk",
+  authDomain: "vyzo-ai-8a34e.firebaseapp.com",
+  projectId: "vyzo-ai-8a34e",
+  storageBucket: "vyzo-ai-8a34e.firebasestorage.app",
+  messagingSenderId: "223796162488",
+  appId: "1:223796162488:web:8f63d385c2ad85b37e294d",
+  measurementId: "G-DGHJYV37FZ"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+document.getElementById("googleLogin").onclick = async () => {
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    document.getElementById("loginStatus").textContent =
+      "Login Error: " + error.message;
+  }
+};
+
+onAuthStateChanged(auth, (user) => {
+  document.getElementById("loginStatus").textContent =
+    user ? "Welcome, " + user.displayName : "Login नहीं हुआ है";
+
+  document.getElementById("googleLogin").style.display =
+    user ? "none" : "inline-block";
+
+  document.getElementById("logoutBtn").style.display =
+    user ? "inline-block" : "none";
+});
+
+document.getElementById("logoutBtn").onclick = () => signOut(auth);
 </script>
-</body></html>
+
+</body>
+</html>
