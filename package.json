@@ -1,0 +1,13 @@
+
+{
+  "name": "vyzo-ai",
+  "version": "1.0.0",
+  "description": "VYZO AI Video Generator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
