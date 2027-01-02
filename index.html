@@ -132,7 +132,7 @@ document.getElementById('generate').addEventListener('click',async()=>{
  imageResult.innerHTML='';
 
  try{
-  const response=await fetch('/api/generate',{
+  const response=await fetch('https://vyzo-ai-dtlm.onrender.com/api/generate',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({
